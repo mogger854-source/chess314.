@@ -1,0 +1,21 @@
+name: APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: 17}
+      - uses: gradle/actions/setup-gradle@v4
+        with: {gradle-version: '8.7'}
+      - run: |
+          unzip -o chess.zip
+          cd src/main/assets
+          curl -fLO https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js
+          curl -fLO https://cdnjs.cloudflare.com/ajax/libs/stockfish.js/10.0.2/stockfish.js
+          mkdir p
+          for f in {w,b}{K,Q,R,B,N,P}; do curl -fL -o p/$f.svg https://raw.githubusercontent.com/lichess-org/lila/master/public/piece/cburnett/$f.svg; done
+      - run: gradle assembleDebug
+      - uses: actions/upload-artifact@v4
+        with: {name: chess-apk, path: build/outputs/apk/debug/*.apk}
